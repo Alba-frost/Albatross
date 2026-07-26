@@ -8,14 +8,16 @@
 import SwiftUI
 
 struct ContentView: View {
+    
+    @EnvironmentObject var permissionViewModel: PermissionViewModel
     var body: some View {
-        VStack {
-            Image(systemName: "globe")
-                .imageScale(.large)
-                .foregroundStyle(.tint)
-            Text("Hello, world!")
+        
+        switch permissionViewModel.permissionStatus {
+        case .granted (let directory):
+            HomePage(directoryURL: directory)
+        case .rejected:
+            PermissionView(permissionViewModel: permissionViewModel)
         }
-        .padding()
     }
 }
 

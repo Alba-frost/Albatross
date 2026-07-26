@@ -9,9 +9,11 @@ import SwiftUI
 
 @main
 struct AlbatrossApp: App {
+    @StateObject private var permissionViewModel = PermissionViewModel()
     var body: some Scene {
         WindowGroup {
             ContentView()
+                .environmentObject(permissionViewModel)
         }
     }
 }
