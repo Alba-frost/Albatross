@@ -20,6 +20,10 @@ class PermissionViewModel: ObservableObject {
         checkForExistingBookmark()
     }
     
+    deinit {
+        print("deinit has happened!!!")
+    }
+    
     func checkForExistingBookmark(){
         guard let data = UserDefaults.standard.value(forKey: bookmarkKey) as? Data else {
             permissionStatus = .rejected
@@ -43,6 +47,7 @@ class PermissionViewModel: ObservableObject {
             
             self.rootURL = directoryURL
             permissionStatus = .granted(directoryURL)
+            print("found the url in user defaults")
             
         } catch {
             permissionStatus = .rejected
