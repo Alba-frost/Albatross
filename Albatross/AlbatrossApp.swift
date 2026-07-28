@@ -10,10 +10,18 @@ import SwiftUI
 @main
 struct AlbatrossApp: App {
     @StateObject private var permissionViewModel = PermissionViewModel()
+    @StateObject private var locationsStore = LocationsStore()
+
     var body: some Scene {
         WindowGroup {
             ContentView()
                 .environmentObject(permissionViewModel)
+                .environmentObject(locationsStore)
+        }
+
+        Settings {
+            SettingsView()
+                .environmentObject(locationsStore)
         }
     }
 }

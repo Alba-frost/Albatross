@@ -33,8 +33,19 @@ class FileSystemRepository: FileFetchingRepositoryProtocol {
     }
     
     func retreiveSpecificItems(rootURL: URL, name: String) -> [FileItem] {
-        return []
+        // ponytail: recursive FileManager enumeration, not indexed — swap for NSMetadataQuery/Spotlight if search on large trees is too slow
+        retreiveAllItemsRecursively(rootURL: rootURL).filter { $0.name.localizedCaseInsensitiveContains(name) }
     }
-    
-    
+
+    func retreiveAllItemsRecursively(rootURL: URL) -> [FileItem] {
+        guard let enumerator = fileManager.enumerator(at: rootURL, includingPropertiesForKeys: resourceKeys, options: [.skipsHiddenFiles]) else {
+            return []
+        }
+        var results: [FileItem] = []
+        for case let url as URL in enumerator {
+            guard let values = try? url.resourceValues(forKeys: Set(resourceKeys)) else { continue }
+            results.append(FileItem(url: url, name: url.lastPathComponent, isDirectory: values.isDirectory ?? false, isHidden: values.isHidden ?? false, fileSize: values.fileSize ?? 0, dateLastModified: values.contentModificationDate, dateCreated: values.creationDate))
+        }
+        return results
+    }
 }
