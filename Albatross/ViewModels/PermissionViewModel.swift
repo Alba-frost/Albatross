@@ -21,6 +21,9 @@ class PermissionViewModel: ObservableObject {
     }
     
     deinit {
+        if case .granted(let url) = permissionStatus {
+            url.stopAccessingSecurityScopedResource()
+        }
         print("deinit has happened!!!")
     }
     
@@ -57,6 +60,9 @@ class PermissionViewModel: ObservableObject {
     
     func saveBookmark(directoryURL: URL){
         print("recieved url in view model as \(directoryURL)")
+        if case .granted(let oldURL) = permissionStatus {
+            oldURL.stopAccessingSecurityScopedResource()
+        }
         do {
             let directoryData = try directoryURL.bookmarkData(options: [.withSecurityScope], includingResourceValuesForKeys: nil ,relativeTo: nil)
             UserDefaults.standard.set(directoryData, forKey: bookmarkKey)
